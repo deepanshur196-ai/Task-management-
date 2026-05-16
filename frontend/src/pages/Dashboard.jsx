@@ -10,10 +10,10 @@ const formatDate = (value) => {
   return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString();
 };
 
-const statusStyles = {
-  Todo: 'bg-gray-100 text-gray-700',
-  'In Progress': 'bg-yellow-100 text-yellow-800',
-  Completed: 'bg-green-100 text-green-700',
+const statusBadges = {
+  Todo: 'badge-warning',
+  'In Progress': 'badge-primary',
+  Completed: 'badge-success',
 };
 
 const AdminDashboard = ({ data }) => {
@@ -24,7 +24,7 @@ const AdminDashboard = ({ data }) => {
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 mb-8">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5 mb-8">
         <StatCard label="Projects" value={data.totalProjects} tone="blue" />
         <StatCard label="Total tasks" value={data.totalTasks} tone="gray" sublabel={`${completionRate}% completed`} />
         <StatCard label="Completed" value={data.completedTasks} tone="green" />
@@ -32,23 +32,29 @@ const AdminDashboard = ({ data }) => {
         <StatCard label="Overdue" value={data.overdueTasks} tone="red" />
       </div>
 
-      <div className="bg-white rounded shadow p-6">
-        <h3 className="text-lg font-semibold mb-4">Team performance</h3>
+      <div className="card-elevated p-8 animate-slide-up">
+        <h3 className="text-2xl font-bold gradient-text mb-6">Team Performance</h3>
         {data.teamPerformance.length === 0 ? (
-          <div className="text-sm text-gray-500">No team members yet.</div>
+          <div className="text-center py-8">
+            <p className="text-lg text-gray-500">No team members yet.</p>
+          </div>
         ) : (
-          <ul className="space-y-3">
-            {data.teamPerformance.map((m) => {
+          <ul className="space-y-4">
+            {data.teamPerformance.map((m, i) => {
               const pct = Math.round(((m.completed || 0) / maxCompleted) * 100);
               return (
-                <li key={m._id}>
-                  <div className="flex items-center justify-between text-sm mb-1">
-                    <span className="font-medium">{m.name}</span>
-                    <span className="text-gray-500">{m.completed || 0} completed</span>
+                <li key={m._id} className="group hover:bg-gray-50 p-4 rounded-lg transition-all-smooth" style={{ animationDelay: `${i * 0.1}s` }}>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-semibold text-gray-700 group-hover:text-primary-600 transition-all-smooth">{m.name}</span>
+                    <span className="text-sm font-bold text-primary-600">{pct}%</span>
                   </div>
-                  <div className="w-full h-2 bg-gray-100 rounded overflow-hidden">
-                    <div className="h-2 bg-blue-500" style={{ width: `${pct}%` }} />
+                  <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden shadow-soft">
+                    <div 
+                      className="h-3 bg-gradient-to-r from-primary-400 to-primary-600 rounded-full transition-all-smooth" 
+                      style={{ width: `${pct}%` }}
+                    />
                   </div>
+                  <p className="text-xs text-gray-500 mt-1">{m.completed || 0} completed</p>
                 </li>
               );
             })}
@@ -66,39 +72,47 @@ const MemberDashboard = ({ data }) => {
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-3 mb-8">
+      <div className="grid gap-6 sm:grid-cols-3 mb-8">
         <StatCard label="My tasks" value={data.myTasks} tone="blue" sublabel={`${completionRate}% completed`} />
         <StatCard label="Completed" value={data.completedTasks} tone="green" />
         <StatCard label="Pending" value={data.pendingTasks} tone="amber" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="bg-white rounded shadow p-6">
-          <h3 className="text-lg font-semibold mb-4">Upcoming deadlines</h3>
+        <div className="card-elevated p-8 animate-slide-up">
+          <h3 className="text-2xl font-bold gradient-text mb-6 flex items-center gap-2">
+            📅 Upcoming Deadlines
+          </h3>
           {data.upcomingDeadlines.length === 0 ? (
-            <div className="text-sm text-gray-500">Nothing on the horizon.</div>
+            <div className="text-center py-8">
+              <p className="text-gray-500">Nothing on the horizon.</p>
+            </div>
           ) : (
-            <ul className="divide-y">
+            <ul className="space-y-3">
               {data.upcomingDeadlines.map((t) => (
-                <li key={t._id} className="py-2 flex items-center justify-between">
-                  <span className="text-sm">{t.title}</span>
-                  <span className="text-xs text-gray-500">{formatDate(t.dueDate)}</span>
+                <li key={t._id} className="flex items-center justify-between p-3 hover:bg-primary-50 rounded-lg transition-all-smooth group cursor-pointer">
+                  <span className="text-sm font-medium text-gray-700 group-hover:text-primary-600 transition-all-smooth">{t.title}</span>
+                  <span className="text-xs font-semibold text-primary-600 bg-primary-100 px-3 py-1 rounded-full">{formatDate(t.dueDate)}</span>
                 </li>
               ))}
             </ul>
           )}
         </div>
 
-        <div className="bg-white rounded shadow p-6">
-          <h3 className="text-lg font-semibold mb-4">Recent activity</h3>
+        <div className="card-elevated p-8 animate-slide-up" style={{ animationDelay: '0.1s' }}>
+          <h3 className="text-2xl font-bold gradient-text mb-6 flex items-center gap-2">
+            🔔 Recent Activity
+          </h3>
           {data.recentActivity.length === 0 ? (
-            <div className="text-sm text-gray-500">No recent activity.</div>
+            <div className="text-center py-8">
+              <p className="text-gray-500">No recent activity.</p>
+            </div>
           ) : (
-            <ul className="divide-y">
+            <ul className="space-y-3">
               {data.recentActivity.map((t) => (
-                <li key={t._id} className="py-2 flex items-center justify-between gap-2">
-                  <span className="text-sm truncate">{t.title}</span>
-                  <span className={`text-xs px-2 py-1 rounded ${statusStyles[t.status] || ''}`}>{t.status}</span>
+                <li key={t._id} className="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-all-smooth group cursor-pointer">
+                  <span className="text-sm font-medium text-gray-700 truncate group-hover:text-primary-600 transition-all-smooth">{t.title}</span>
+                  <span className={`badge ${statusBadges[t.status] || 'badge-primary'} text-xs`}>{t.status}</span>
                 </li>
               ))}
             </ul>
@@ -136,12 +150,20 @@ const Dashboard = () => {
 
   return (
     <DashboardLayout>
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold">Dashboard</h2>
-        <p className="text-sm text-gray-500">Welcome back, {user?.name}.</p>
+      <div className="mb-8 animate-slide-up">
+        <h2 className="text-3xl font-bold gradient-text">Dashboard</h2>
+        <p className="text-gray-600 mt-1">Welcome back, <span className="font-semibold text-primary-600">{user?.name}</span> 👋</p>
       </div>
-      {loading && <div>Loading...</div>}
-      {error && <div className="text-red-500 mb-4">{error}</div>}
+      {loading && (
+        <div className="flex items-center justify-center py-16">
+          <div className="animate-bounce-slow text-4xl">⏳</div>
+        </div>
+      )}
+      {error && (
+        <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-lg text-red-700 font-medium mb-4">
+          ⚠️ {error}
+        </div>
+      )}
       {data && (user.role === 'Admin' ? <AdminDashboard data={data} /> : <MemberDashboard data={data} />)}
     </DashboardLayout>
   );
